@@ -1,0 +1,6 @@
+{
+  "name": "AlphaScout",
+  "description": "Emerging high-growth sector and small-cap stock intelligence with live multi-source AI sentiment and fundamental analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

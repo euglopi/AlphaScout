@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">AlphaScout</string>
+    <string name="auth_badge">FRONTIER EQUITY INTELLIGENCE</string>
+    <string name="auth_headline">Scout tomorrow\'s unicorns before Wall Street notices.</string>
+    <string name="auth_subheadline">Track emerging sectors like quantum computing and digital biology with live multi-source AI sentiment and early-stage fundamental analysis.</string>
+    <string name="auth_feature_1_title">Live Multi-Source Scraper</string>
+    <string name="auth_feature_1_desc">Pulls real news, arXiv papers, and Hacker News / Reddit threads in seconds.</string>
+    <string name="auth_feature_2_title">Small-Cap &amp; Pre-IPO Fundamentals</string>
+    <string name="auth_feature_2_desc">Evaluates cash runway, dilution risk, scientific moat, and inflection catalysts.</string>
+    <string name="auth_feature_3_title">Cloud Conviction Vault</string>
+    <string name="auth_feature_3_desc">Save custom tickers, thesis notes, and AI research reports across devices.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_checking_session">Restoring session...</string>
+    <string name="auth_signing_in">Connecting securely...</string>
+    <string name="auth_disclaimer">Analytics &amp; research intelligence only. Not personalized investment advice.</string>
+    <string name="cd_auth_backdrop">AlphaScout quantum signal illustration</string>
+    <string name="cd_frontier_hero">Emerging technology sector trajectory graphic</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_sentiment">Sentiment Lab</string>
+    <string name="nav_watchlist">Vault</string>
+</resources>

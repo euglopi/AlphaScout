@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWatchlistItem(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.ticker is string && data.ticker.size() >= 1 && data.ticker.size() <= 20 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 100 &&
+             data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 60 &&
+             data.stage in ['MICRO_CAP', 'SMALL_CAP', 'NEWLY_PUBLIC', 'PRE_IPO'] &&
+             data.convictionScore is int && data.convictionScore >= 0 && data.convictionScore <= 100 &&
+             data.latestExcitementScore is int && data.latestExcitementScore >= 0 && data.latestExcitementScore <= 100 &&
+             data.latestSentimentLabel is string && data.latestSentimentLabel.size() <= 40 &&
+             data.thesisNote is string && data.thesisNote.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedAnalysis(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.ticker is string && data.ticker.size() >= 1 && data.ticker.size() <= 20 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 100 &&
+             data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 60 &&
+             data.analysisType in ['SENTIMENT', 'FUNDAMENTAL'] &&
+             data.excitementScore is int && data.excitementScore >= 0 && data.excitementScore <= 100 &&
+             data.fundamentalScore is int && data.fundamentalScore >= 0 && data.fundamentalScore <= 100 &&
+             data.sentimentLabel is string && data.sentimentLabel.size() <= 40 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2500 &&
+             data.newsScore is int && data.newsScore >= 0 && data.newsScore <= 100 &&
+             data.researchScore is int && data.researchScore >= 0 && data.researchScore <= 100 &&
+             data.socialScore is int && data.socialScore >= 0 && data.socialScore <= 100 &&
+             data.sourceCount is int && data.sourceCount >= 0 && data.sourceCount <= 200 &&
+             data.catalysts is list && data.catalysts.size() <= 8 &&
+             (data.catalysts.size() == 0 || data.catalysts[0] is string) &&
+             data.risks is list && data.risks.size() <= 8 &&
+             (data.risks.size() == 0 || data.risks[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/watchlist/{itemId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(itemId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'ticker', 'companyName', 'sector', 'stage',
+                         'convictionScore', 'latestExcitementScore', 'latestSentimentLabel',
+                         'thesisNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'ticker', 'companyName', 'sector', 'stage',
+                         'convictionScore', 'latestExcitementScore', 'latestSentimentLabel',
+                         'thesisNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWatchlistItem(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidWatchlistItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'stage', 'convictionScore', 'latestExcitementScore',
+                         'latestSentimentLabel', 'thesisNote', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/analyses/{analysisId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(analysisId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(analysisId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'ticker', 'companyName', 'sector', 'analysisType',
+                         'excitementScore', 'fundamentalScore', 'sentimentLabel', 'summary',
+                         'newsScore', 'researchScore', 'socialScore', 'sourceCount',
+                         'catalysts', 'risks', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'ticker', 'companyName', 'sector', 'analysisType',
+                         'excitementScore', 'fundamentalScore', 'sentimentLabel', 'summary',
+                         'newsScore', 'researchScore', 'socialScore', 'sourceCount',
+                         'catalysts', 'risks', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSavedAnalysis(incoming(), userId);
+
+      allow update: if false;
+
+      allow delete: if isOwner(userId) && isValidId(analysisId);
+    }
+  }
+}

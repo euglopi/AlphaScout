@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "User-saved emerging small-cap or pre-IPO stock pick with conviction score and investment thesis note.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "ticker": {
+          "type": "string",
+          "description": "Ticker symbol or PRE-IPO badge."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company display name."
+        },
+        "sector": {
+          "type": "string",
+          "description": "Emerging high-growth sector identifier."
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["MICRO_CAP", "SMALL_CAP", "NEWLY_PUBLIC", "PRE_IPO"],
+          "description": "Market lifecycle stage."
+        },
+        "convictionScore": {
+          "type": "integer",
+          "description": "User conviction score from 0 to 100."
+        },
+        "latestExcitementScore": {
+          "type": "integer",
+          "description": "Most recent AI market excitement score from 0 to 100."
+        },
+        "latestSentimentLabel": {
+          "type": "string",
+          "description": "Most recent sentiment label."
+        },
+        "thesisNote": {
+          "type": "string",
+          "description": "User investment thesis and catalyst notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "ticker",
+        "companyName",
+        "sector",
+        "stage",
+        "convictionScore",
+        "latestExcitementScore",
+        "latestSentimentLabel",
+        "thesisNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedAnalysis": {
+      "title": "SavedAnalysis",
+      "description": "Saved AI-driven multi-source sentiment or early-stage fundamental report.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "ticker": {
+          "type": "string",
+          "description": "Ticker symbol or PRE-IPO badge."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Analyzed company name."
+        },
+        "sector": {
+          "type": "string",
+          "description": "Emerging high-growth sector name."
+        },
+        "analysisType": {
+          "type": "string",
+          "enum": ["SENTIMENT", "FUNDAMENTAL"],
+          "description": "Type of AI research report."
+        },
+        "excitementScore": {
+          "type": "integer",
+          "description": "AI market excitement index 0-100."
+        },
+        "fundamentalScore": {
+          "type": "integer",
+          "description": "Unicorn readiness fundamental score 0-100."
+        },
+        "sentimentLabel": {
+          "type": "string",
+          "description": "Sentiment or stage classification label."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Synthesized AI research verdict."
+        },
+        "newsScore": {
+          "type": "integer",
+          "description": "News channel sentiment 0-100."
+        },
+        "researchScore": {
+          "type": "integer",
+          "description": "Research paper momentum 0-100."
+        },
+        "socialScore": {
+          "type": "integer",
+          "description": "Social buzz score 0-100."
+        },
+        "sourceCount": {
+          "type": "integer",
+          "description": "Number of scraped sources analyzed."
+        },
+        "catalysts": {
+          "type": "array",
+          "description": "Key upside catalysts or milestones."
+        },
+        "risks": {
+          "type": "array",
+          "description": "Key execution or dilution risks."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "ticker",
+        "companyName",
+        "sector",
+        "analysisType",
+        "excitementScore",
+        "fundamentalScore",
+        "sentimentLabel",
+        "summary",
+        "newsScore",
+        "researchScore",
+        "socialScore",
+        "sourceCount",
+        "catalysts",
+        "risks",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WatchlistItem"
+      },
+      "description": "Per-user watchlist of emerging small-cap and pre-IPO stocks."
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": {
+        "$ref": "#/entities/SavedAnalysis"
+      },
+      "description": "Per-user saved AI sentiment and fundamental research reports."
+    }
+  }
+}
